@@ -12,19 +12,19 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-// Identity & Access Module (Rate-limited authentication endpoints)
+// Identity & Access (autentikasi dengan rate limit)
 Route::prefix('auth')->group(function (): void {
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
     Route::post('/sso', [AuthController::class, 'loginSso'])->middleware('throttle:login');
     Route::post('/logout', [AuthController::class, 'logout'])->middleware('role:civitas,admin');
 });
 
-// Item Catalog & Search Modules (Public read-only, cached & paginated)
+// Item Catalog & Search (publik, di-cache & pagination)
 Route::get('/catalog', [ItemCatalogController::class, 'index']);
 Route::get('/catalog/{item}', [ItemCatalogController::class, 'show']);
 Route::get('/search', [SearchController::class, 'index']);
 
-// Item Catalog Module (Authenticated civitas/admin write operations)
+// Item Catalog (khusus civitas/admin yang login)
 Route::middleware('role:civitas,admin')->group(function (): void {
     Route::post('/items', [ItemCatalogController::class, 'store']);
     Route::put('/items/{item}', [ItemCatalogController::class, 'update']);
@@ -32,7 +32,7 @@ Route::middleware('role:civitas,admin')->group(function (): void {
     Route::post('/items/{item}/wishlist', [ItemCatalogController::class, 'toggleWishlist']);
 });
 
-// Administration & Audit Module (Strictly RBAC protected for admin role)
+// Admini & Audit (khusus role admin)
 Route::prefix('admin')->middleware('role:admin')->group(function (): void {
     Route::get('/dashboard', [AdminController::class, 'dashboard']);
     Route::delete('/items/{item}', [AdminController::class, 'deleteItem']);
