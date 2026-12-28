@@ -3,10 +3,12 @@
 namespace App\Modules\AdministrationAudit\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\AdministrationAudit\Http\Resources\AuditLogResource;
 use App\Modules\AdministrationAudit\Services\AdministrationService;
 use App\Modules\ItemCatalog\Models\Item;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class AdminController extends Controller
 {
@@ -47,8 +49,8 @@ class AdminController extends Controller
     /**
      * Daftar Audit Log Aktivitas Administrator
      */
-    public function auditLogs(): JsonResponse
+    public function auditLogs(): AnonymousResourceCollection
     {
-        return response()->json($this->adminService->listAuditLogs());
+        return AuditLogResource::collection($this->adminService->listAuditLogs());
     }
 }

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Modules\IdentityAccess\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
@@ -72,5 +73,14 @@ class InteroperabilityTest extends TestCase
             ->assertStatus(503)
             ->assertJsonPath('error', 'sso_unavailable')
             ->assertJsonStructure(['message', 'error']);
+    }
+
+    public function test_active_user_session_remains_served_when_sso_is_down(): void
+    {
+        $civitas = User::factory()->civitas()->create();
+
+        // Active user can still browse catalog & pass health check even when SSO is down
+        $this->actingAs($civitas)->getJson('/api/catalog')->assertOk();
+        $this->get('/up')->assertOk();
     }
 }

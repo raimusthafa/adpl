@@ -5,6 +5,7 @@ namespace App\Modules\ItemCatalog\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\ItemCatalog\Http\Requests\StoreItemRequest;
 use App\Modules\ItemCatalog\Http\Requests\UpdateItemRequest;
+use App\Modules\ItemCatalog\Http\Resources\ItemResource;
 use App\Modules\ItemCatalog\Models\Item;
 use App\Modules\ItemCatalog\Services\ItemCatalogService;
 use Illuminate\Http\JsonResponse;
@@ -44,7 +45,7 @@ class ItemCatalogController extends Controller
         $item->load('seller:id,name,nim,reputation_badge');
 
         return response()->json([
-            'data' => $item,
+            'data' => new ItemResource($item),
         ]);
     }
 
@@ -60,7 +61,7 @@ class ItemCatalogController extends Controller
 
         return response()->json([
             'message' => 'Barang berhasil ditambahkan.',
-            'data' => $item,
+            'data' => new ItemResource($item),
         ], 201);
     }
 
@@ -73,7 +74,7 @@ class ItemCatalogController extends Controller
 
         return response()->json([
             'message' => 'Barang berhasil diperbarui.',
-            'data' => $updated,
+            'data' => new ItemResource($updated),
         ]);
     }
 

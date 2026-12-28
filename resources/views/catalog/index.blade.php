@@ -98,22 +98,7 @@
         ></div>
 
         {{-- Loading Skeleton Component (Usability, Priority 4) --}}
-        <section id="catalog-skeleton" aria-label="Memuat katalog barang" class="hidden">
-            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                @for ($i = 0; $i < 8; $i++)
-                    <div class="animate-pulse overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                        <div class="mb-4 h-40 w-full rounded-xl bg-slate-200"></div>
-                        <div class="mb-2 h-4 w-1/3 rounded bg-slate-200"></div>
-                        <div class="mb-3 h-5 w-4/5 rounded bg-slate-200"></div>
-                        <div class="mb-4 h-6 w-1/2 rounded bg-slate-200"></div>
-                        <div class="flex gap-2">
-                            <div class="h-9 flex-1 rounded-lg bg-slate-200"></div>
-                            <div class="h-9 w-20 rounded-lg bg-slate-200"></div>
-                        </div>
-                    </div>
-                @endfor
-            </div>
-        </section>
+        <x-loading-skeleton :count="8" />
 
         {{-- Responsive Product Grid (mobile: 1, tablet: 2, desktop: 4) --}}
         <section id="catalog-grid">
@@ -125,53 +110,7 @@
             @else
                 <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     @foreach ($items as $item)
-                        <article class="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-                            <div class="flex h-40 items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 px-4 text-center">
-                                <span class="rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-slate-700 shadow-sm">
-                                    {{ $item->category }}
-                                </span>
-                            </div>
-
-                            <div class="flex flex-1 flex-col p-4">
-                                <div class="mb-2 flex items-center justify-between gap-2">
-                                    <span class="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
-                                        {{ str_replace('_', ' ', ucfirst($item->condition)) }}
-                                    </span>
-                                    <span class="text-[11px] text-slate-400">#{{ $item->id }}</span>
-                                </div>
-
-                                <h2 class="line-clamp-2 text-sm font-semibold text-slate-900">
-                                    {{ $item->name }}
-                                </h2>
-
-                                <p class="mt-2 text-base font-bold text-red-700">
-                                    Rp {{ number_format($item->price, 0, ',', '.') }}
-                                </p>
-
-                                <p class="mt-1 text-xs text-slate-500">
-                                    Penjual: {{ is_array($item->seller ?? null) ? ($item->seller['name'] ?? 'Civitas Tel-U') : ($item->seller?->name ?? 'Civitas Tel-U') }}
-                                </p>
-
-                                <div class="mt-4 flex gap-2 pt-2">
-                                    <a
-                                        href="{{ url('/api/catalog/'.$item->id) }}"
-                                        target="_blank"
-                                        rel="noopener"
-                                        class="flex-1 rounded-lg bg-slate-900 px-3 py-2 text-center text-xs font-semibold text-white transition hover:bg-slate-700"
-                                    >
-                                        Detail JSON
-                                    </a>
-                                    <button
-                                        type="button"
-                                        data-delete-id="{{ $item->id }}"
-                                        data-delete-name="{{ $item->name }}"
-                                        class="open-delete-modal rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100"
-                                    >
-                                        Hapus
-                                    </button>
-                                </div>
-                            </div>
-                        </article>
+                        <x-item-card :item="$item" />
                     @endforeach
                 </div>
 
@@ -183,41 +122,8 @@
         </section>
     </main>
 
-    {{-- Delete Confirmation Modal Dialog (Usability, Priority 4) --}}
-    <div
-        id="delete-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="delete-modal-title"
-        class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
-    >
-        <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-            <h2 id="delete-modal-title" class="text-lg font-bold text-slate-900">
-                Konfirmasi Hapus Barang
-            </h2>
-            <p class="mt-2 text-sm text-slate-600">
-                Apakah Anda yakin ingin menghapus barang
-                <strong id="delete-modal-item-name" class="text-slate-900"></strong>?
-                Tindakan destruktif ini akan diverifikasi RBAC di server dan dicatat ke <code>audit_logs</code>.
-            </p>
-            <div class="mt-6 flex justify-end gap-3">
-                <button
-                    type="button"
-                    id="cancel-delete-btn"
-                    class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
-                >
-                    Batal
-                </button>
-                <button
-                    type="button"
-                    id="confirm-delete-btn"
-                    class="rounded-xl bg-red-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-800"
-                >
-                    Ya, Hapus Barang
-                </button>
-            </div>
-        </div>
-    </div>
+    {{-- Delete Confirmation Modal Component (Usability, Priority 4) --}}
+    <x-confirm-delete-modal />
 
     <script>
         (function () {
@@ -235,7 +141,6 @@
             let selectedItemId = null;
             let selectedItemName = '';
 
-            // Show loading skeleton when submitting search
             if (searchForm) {
                 searchForm.addEventListener('submit', function () {
                     grid.classList.add('hidden');
@@ -243,7 +148,6 @@
                 });
             }
 
-            // Toggle preview for Usability evidence screenshot
             if (toggleSkeletonBtn) {
                 toggleSkeletonBtn.addEventListener('click', function () {
                     const showingSkeleton = !skeleton.classList.contains('hidden');
