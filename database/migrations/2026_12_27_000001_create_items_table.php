@@ -24,7 +24,7 @@ return new class extends Migration
             $table->string('status', 20)->default('available');
             $table->timestamps();
 
-            // Performance indexes for primary catalog & search columns (NFR-002)
+            // Index performance untuk kolom utama katalog & pencarian (NFR-002)
             $table->index('name');
             $table->index('category');
             $table->index('user_id');

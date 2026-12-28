@@ -39,7 +39,7 @@ class ItemCatalogService implements ItemCatalogReadContract
             return Item::query()
                 ->with('seller:id,name,nim,reputation_badge')
                 ->where('status', 'available')
-                ->when($category, fn ($q) => $q->where('category', $category))
+                ->when($category, fn($q) => $q->where('category', $category))
                 ->latest('id')
                 ->paginate($perPage, ['*'], 'page', $page)
                 ->toArray();
@@ -55,14 +55,14 @@ class ItemCatalogService implements ItemCatalogReadContract
             ->with('seller:id,name,nim,reputation_badge')
             ->where('status', 'available')
             ->when($keyword, function ($q) use ($keyword): void {
-                $like = '%'.trim($keyword).'%';
+                $like = '%' . trim($keyword) . '%';
                 $q->where(function ($sub) use ($like): void {
                     $sub->where('name', 'like', $like)
                         ->orWhere('category', 'like', $like)
                         ->orWhere('description', 'like', $like);
                 });
             })
-            ->when($category, fn ($q) => $q->where('category', $category))
+            ->when($category, fn($q) => $q->where('category', $category))
             ->latest('id')
             ->paginate($perPage, ['*'], 'page', $page)
             ->toArray();
@@ -77,8 +77,7 @@ class ItemCatalogService implements ItemCatalogReadContract
     public function createItem(int $userId, array $data, ?Closure $afterCreateHook = null): Item
     {
         $item = DB::transaction(function () use ($userId, $data, $afterCreateHook): Item {
-            $slug = Str::slug((string) $data['name']).'-'.Str::lower(Str::random(6));
-
+            $slug = Str::slug((string) $data['name']) . '-' . Str::lower(Str::random(6));
             $item = Item::query()->create([
                 'user_id' => $userId,
                 'name' => $data['name'],
@@ -90,16 +89,12 @@ class ItemCatalogService implements ItemCatalogReadContract
                 'photo_path' => $data['photo_path'] ?? null,
                 'status' => $data['status'] ?? 'available',
             ]);
-
             if ($afterCreateHook !== null) {
                 $afterCreateHook($item);
             }
-
             return $item;
         });
-
         $this->invalidateCache($item->id);
-
         return $item;
     }
 
