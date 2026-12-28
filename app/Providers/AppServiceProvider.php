@@ -36,12 +36,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Security (Priority 5): Rate limit login attempts to max 5 per minute
+        // Security (Prioritas 5): rate limit, percobaan login maksimal 5 kali per menit
         RateLimiter::for('login', function (Request $request): Limit {
             $email = (string) $request->input('email', 'guest');
 
             return Limit::perMinute(5)
-                ->by(strtolower($email).'|'.$request->ip())
+                ->by(strtolower($email) . '|' . $request->ip())
                 ->response(function () {
                     return response()->json([
                         'message' => 'Terlalu banyak percobaan login. Silakan tunggu 1 menit sebelum mencoba kembali.',
@@ -49,7 +49,7 @@ class AppServiceProvider extends ServiceProvider
                 });
         });
 
-        // Auditability (Priority 3): Decoupled event-driven audit trail
+        // Auditability (Prioritas 3): pencatatan audit (rekam jejak) berbasis event yang terpisah (decoupled)
         Event::listen(AdminActionOccurred::class, RecordAdminAuditLog::class);
     }
 }
