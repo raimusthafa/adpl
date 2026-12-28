@@ -42,6 +42,7 @@ return [
     */
 
     'telu_sso' => [
+        // assumsi api sso sudah aktif, dapat diakses dan real
         'base_url' => env('TELU_SSO_BASE_URL', 'https://sso.telkomuniversity.ac.id/api'),
         'timeout' => (int) env('TELU_SSO_TIMEOUT', 3),
     ],
